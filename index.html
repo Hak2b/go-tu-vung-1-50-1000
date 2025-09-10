@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Gõ Từ Vựng</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a2e;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .game-container {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            height: 600px;
+            border: 5px solid #00bfff;
+            background-color: #2e2e4a;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+            overflow: hidden;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-height: 80vh;
+            margin-top: 20px;
+        }
+
+        .falling-char {
+            position: absolute;
+            font-size: 3em;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            user-select: none;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            border-radius: 50%;
+            background-color: rgba(255, 204, 0, 0.2);
+            transition: background-color 0.1s ease-out;
+            text-transform: uppercase;
+        }
+
+        .falling-char.correct {
+            animation: pulse 0.5s ease-in-out;
+            color: #32cd32;
+        }
+
+        .correct-char-display {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5em;
+            color: #32cd32;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            letter-spacing: 5px;
+            opacity: 1;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .word-info {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.8;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .word-info .emoji {
+            font-size: 5em;
+            margin-bottom: 10px;
+        }
+
+        .word-info .vietnamese {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .game-info h2 {
+            font-size: 1.5em;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-start {
+            background-image: linear-gradient(to right, #00bfff, #0073e6);
+            color: white;
+        }
+
+        .btn-reset {
+            background-image: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        .btn-clear-leaderboard {
+            background-image: linear-gradient(to right, #8e44ad, #9b59b6);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #timer-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f7b731;
+        }
+
+        #score-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f7b731;
+        }
+        
+        #progress-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .main-menu {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        #name-input-section {
+            margin-bottom: 20px;
+        }
+
+        #name-input-section input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-right: 10px;
+            color: #000;
+            text-align: center;
+        }
+
+        #name-error-message {
+            color: #ff416c;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            animation: firework-burst 1s forwards;
+            z-index: 100;
+        }
+        
+        #end-game-message {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            animation: bounce 2s infinite;
+        }
+
+        .leaderboard-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .leaderboard-content {
+            background-color: #2e2e4a;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+            text-align: left;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .leaderboard-content h2 {
+            text-align: center;
+            color: #f7b731;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            border-bottom: 1px solid #00bfff;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .leaderboard-table th {
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .leaderboard-form {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .leaderboard-form input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-right: 10px;
+            color: #000;
+        }
+        
+        .score-stats {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .score-stats p {
+            font-size: 1.2em;
+            margin: 5px 0;
+        }
+        
+        #incorrect-char {
+            color: #ff416c;
+            animation: shake 0.5s;
+        }
+
+        @keyframes firework-burst {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                height: 50vh;
+                max-width: 95%; 
+            }
+            .word-info .emoji {
+                font-size: 3em;
+            }
+            .word-info .vietnamese {
+                font-size: 1.2em;
+            }
+            .falling-char {
+                font-size: 2em;
+            }
+            .correct-char-display {
+                font-size: 1.5em;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Menu chính sẽ được hiển thị khi game không chạy -->
+        <div id="main-menu" class="main-menu">
+            <h1>Game Gõ Từ Vựng</h1>
+            <p>Chạm vào các chữ cái để tạo thành từ!</p>
+            <div id="name-input-section">
+                <input type="text" id="player-name-input" placeholder="Nhập tên của bạn">
+                <span id="name-error-message" style="display: none;">Vui lòng nhập tên của bạn để bắt đầu!</span>
+            </div>
+            <p>Bấm Bắt đầu để chơi</p>
+        </div>
+        <!-- Thông báo kết thúc game -->
+        <div id="end-game-message" style="display: none;">
+            Chúc mừng! Bạn đã hoàn thành tất cả các từ!
+        </div>
+        
+        <!-- Hiển thị emoji và nghĩa tiếng Việt -->
+        <div id="word-info" class="word-info">
+            <span id="word-emoji" class="emoji"></span>
+            <span id="word-vietnamese" class="vietnamese"></span>
+        </div>
+        
+        <!-- Chữ rơi sẽ được thêm vào đây bằng JS -->
+        <div id="correct-char-display" class="correct-char-display"></div>
+    </div>
+
+    <div class="game-info">
+        <h2 id="current-word" style="display:none;">Sẵn sàng!</h2>
+        <h2 id="timer-display">Thời gian: 0s</h2>
+        <h2 id="progress-display">Tiến độ: 0 / 0</h2>
+    </div>
+    
+    <div class="controls">
+        <button id="start-btn" class="btn btn-start">Bắt đầu</button>
+        <button id="reset-btn" class="btn btn-reset" style="display:none;">Chơi lại</button>
+        <button id="leaderboard-btn" class="btn btn-clear-leaderboard">Bảng xếp hạng</button>
+    </div>
+
+    <!-- Modal Bảng Xếp Hạng -->
+    <div id="leaderboard-modal" class="leaderboard-modal" style="display:none;">
+        <div class="leaderboard-content">
+            <button class="btn btn-reset" style="float:right;margin:-20px -20px 0 0;" onclick="closeLeaderboard()">X</button>
+            <h2 id="leaderboard-title">Bảng Xếp Hạng</h2>
+            <div id="end-game-stats" class="score-stats" style="display:none;">
+                <p>Người chơi: <strong id="player-name-final"></strong></p>
+                <p>Điểm của bạn: <strong id="final-score">0</strong></p>
+                <p>Số từ đúng: <strong id="correct-count">0</strong></p>
+                <p>Số từ sai: <strong id="incorrect-count">0</strong></p>
+                <p>Chuỗi đúng dài nhất: <strong id="longest-streak">0</strong></p>
+            </div>
+            <table id="leaderboard-table" class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Hạng</th>
+                        <th>Tên</th>
+                        <th>Điểm</th>
+                        <th>Ngày</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="leaderboard-form" class="leaderboard-form" style="display:none;">
+                <button class="btn btn-start" onclick="saveScore()">Lưu điểm</button>
+            </div>
+            <div class="leaderboard-form">
+                <button class="btn btn-clear-leaderboard" onclick="clearLeaderboard()">Xóa bảng</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const wordCategories = {
+            verbs: [
+                { english: "cry", vietnamese: "khóc", emoji: "😭" },
+                { english: "drive", vietnamese: "lái xe", emoji: "🚗" },
+                { english: "laugh", vietnamese: "cười", emoji: "😂" },
+                { english: "smile", vietnamese: "mỉm cười", emoji: "😊" },
+                { english: "swim", vietnamese: "bơi", emoji: "🏊" },
+                { english: "worry", vietnamese: "lo lắng", emoji: "😟" },
+                { english: "call", vietnamese: "gọi điện", emoji: "📞" },
+                { english: "catch", vietnamese: "bắt", emoji: "🥎" },
+                { english: "eat", vietnamese: "ăn", emoji: "🍔" },
+                { english: "enjoy", vietnamese: "thưởng thức", emoji: "🥳" },
+                { english: "jump", vietnamese: "nhảy", emoji: "🤸" },
+                { english: "come", vietnamese: "đến", emoji: "🚶" },
+                { english: "make", vietnamese: "làm", emoji: "🛠️" },
+                { english: "need", vietnamese: "cần", emoji: "🙋" },
+                { english: "start", vietnamese: "bắt đầu", emoji: "▶️" },
+            ],
+            adjectives: [
+                { english: "funny", vietnamese: "buồn cười", emoji: "🤣" },
+                { english: "hope", vietnamese: "hy vọng", emoji: "🤞" },
+                { english: "nice", vietnamese: "tốt bụng", emoji: "👍" },
+                { english: "strong", vietnamese: "khỏe mạnh", emoji: "💪" },
+                { english: "old", vietnamese: "già", emoji: "👴" },
+                { english: "young", vietnamese: "trẻ", emoji: "👦" },
+                { english: "big", vietnamese: "lớn", emoji: "🐘" },
+                { english: "loud", vietnamese: "to tiếng", emoji: "📢" },
+                { english: "able", vietnamese: "có khả năng", emoji: "💡" },
+                { english: "alone", vietnamese: "một mình", emoji: "🧍" },
+                { english: "thin", vietnamese: "gầy", emoji: "🧍‍♀️" },
+                { english: "clean", vietnamese: "sạch", emoji: "✨" },
+                { english: "kind", vietnamese: "tử tế", emoji: "💖" },
+                { english: "happy", vietnamese: "vui vẻ", emoji: "😄" }
+            ],
+            nouns: [
+                { english: "student", vietnamese: "học sinh", emoji: "🧑‍🎓" },
+                { english: "boy", vietnamese: "con trai", emoji: "👦" },
+                { english: "child", vietnamese: "đứa trẻ", emoji: "👶" },
+                { english: "story", vietnamese: "câu chuyện", emoji: "📖" },
+                { english: "today", vietnamese: "hôm nay", emoji: "🗓️" },
+                { english: "watch", vietnamese: "đồng hồ", emoji: "⌚" },
+                { english: "animal", vietnamese: "động vật", emoji: "🦁" },
+                { english: "countryside", vietnamese: "nông thôn", emoji: "🌳" },
+                { english: "monkey", vietnamese: "con khỉ", emoji: "🐒" },
+                { english: "word", vietnamese: "từ", emoji: "📝" },
+                { english: "baby", vietnamese: "em bé", emoji: "👶" },
+                { english: "family", vietnamese: "gia đình", emoji: "👨‍👩‍👧‍👦" },
+                { english: "fruit", vietnamese: "trái cây", emoji: "🍎" },
+                { english: "man", vietnamese: "đàn ông", emoji: "👨" },
+                { english: "parent", vietnamese: "cha mẹ", emoji: "🧑‍🍼" },
+                { english: "address", vietnamese: "địa chỉ", emoji: "🏠" },
+                { english: "afternoon", vietnamese: "buổi chiều", emoji: "🌆" },
+                { english: "home", vietnamese: "nhà", emoji: "🏡" },
+                { english: "letter", vietnamese: "lá thư", emoji: "✉️" },
+                { english: "lunch", vietnamese: "bữa trưa", emoji: "🥪" },
+                { english: "people", vietnamese: "mọi người", emoji: "👥" },
+            ]
+        };
+
+        const allWords = [].concat(
+            wordCategories.verbs,
+            wordCategories.adjectives,
+            wordCategories.nouns
+        );
+        
+        // Lấy các phần tử DOM cần thiết
+        const gameContainer = document.querySelector('.game-container');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const leaderboardBtn = document.getElementById('leaderboard-btn');
+        const timerDisplay = document.getElementById('timer-display');
+        const progressDisplay = document.getElementById('progress-display');
+        const currentWordDisplay = document.getElementById('current-word');
+        const correctCharDisplay = document.getElementById('correct-char-display');
+        const mainMenu = document.getElementById('main-menu');
+        const endGameMessage = document.getElementById('end-game-message');
+        const wordInfo = document.getElementById('word-info');
+        const wordEmoji = document.getElementById('word-emoji');
+        const wordVietnamese = document.getElementById('word-vietnamese');
+        const leaderboardModal = document.getElementById('leaderboard-modal');
+        const leaderboardTableBody = document.querySelector('#leaderboard-table tbody');
+        const leaderboardTitle = document.getElementById('leaderboard-title');
+        const endGameStats = document.getElementById('end-game-stats');
+        const playerNameFinal = document.getElementById('player-name-final');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const correctCountDisplay = document.getElementById('correct-count');
+        const incorrectCountDisplay = document.getElementById('incorrect-count');
+        const longestStreakDisplay = document.getElementById('longest-streak');
+        const leaderboardForm = document.getElementById('leaderboard-form');
+        const playerNameInput = document.getElementById('player-name-input');
+        const nameErrorMessage = document.getElementById('name-error-message');
+
+        // Các biến trạng thái của game
+        let currentWordChars = [];
+        let wordIndex = 0;
+        let score = 0;
+        let correctWords = 0;
+        let incorrectWords = 0;
+        let correctStreak = 0;
+        let longestStreak = 0;
+        let fallingChars = [];
+        let isGameRunning = false;
+        let fireworkCount = 0;
+        let animationFrames = [];
+        let currentWordDataIndex = 0;
+        let nextWordTimeoutId = null;
+        let spellingTimeoutId = null;
+        let timerId = null;
+        let playerName = '';
+        const GAME_DURATION = 1200; // 20 phút
+        let remainingTime = GAME_DURATION;
+
+        /**
+         * Hàm xáo trộn mảng ngẫu nhiên (Fisher-Yates shuffle)
+         * @param {Array} array - Mảng cần xáo trộn.
+         */
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        /**
+         * Tạo một chữ cái rơi từ trên xuống, di chuyển ngang theo thứ tự.
+         * @param {string} char - Ký tự sẽ được tạo.
+         */
+        function createFallingChar(char) {
+            const charElement = document.createElement('div');
+            charElement.classList.add('falling-char');
+            charElement.textContent = char;
+            
+            // Đặt vị trí ngẫu nhiên trên màn hình
+            const randomX = Math.random() * (gameContainer.offsetWidth - 50);
+            const randomY = Math.random() * (gameContainer.offsetHeight - 50);
+            
+            charElement.style.left = `${randomX}px`;
+            charElement.style.top = `${randomY}px`;
+            
+            charElement.addEventListener('click', () => handleKeyPress({ key: char }));
+            
+            gameContainer.appendChild(charElement);
+            fallingChars.push({ element: charElement, char: char });
+            
+            // Thêm hiệu ứng di chuyển ngẫu nhiên
+            animateRandomMovement(charElement);
+        }
+
+        /**
+         * Hàm tạo hiệu ứng di chuyển ngẫu nhiên cho chữ cái.
+         * @param {HTMLElement} element - Phần tử chữ cái cần di chuyển.
+         */
+        function animateRandomMovement(element) {
+            if (!isGameRunning) {
+                return;
+            }
+
+            const duration = 2000 + Math.random() * 3000;
+            const newX = Math.random() * (gameContainer.offsetWidth - 50);
+            const newY = Math.random() * (gameContainer.offsetHeight - 50);
+
+            element.style.transition = `top ${duration}ms ease-in-out, left ${duration}ms ease-in-out`;
+            element.style.left = `${newX}px`;
+            element.style.top = `${newY}px`;
+
+            setTimeout(() => {
+                animateRandomMovement(element);
+            }, duration);
+        }
+
+        /**
+         * Sử dụng Web Speech API để đọc từ.
+         * @param {string} text - Văn bản cần đọc.
+         */
+        function playWordAudio(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            speechSynthesis.speak(utterance);
+        }
+        
+        /**
+         * Đánh vần từng chữ cái của từ.
+         * @param {string} word - Từ cần đánh vần.
+         * @param {function} callback - Hàm callback được gọi sau khi đánh vần xong.
+         */
+        function spellWord(word, callback) {
+            const letters = word.split('');
+            let delay = 0;
+            const lettersToSpell = letters.filter(char => char !== ' ');
+            
+            lettersToSpell.forEach((letter, index) => {
+                spellingTimeoutId = setTimeout(() => {
+                    const utterance = new SpeechSynthesisUtterance(letter);
+                    utterance.lang = 'en-US';
+                    speechSynthesis.speak(utterance);
+                    if (index === lettersToSpell.length - 1) {
+                        if (callback) {
+                            callback();
+                        }
+                    }
+                }, delay);
+                delay += 500; // Thời gian chờ giữa các chữ cái
+            });
+
+            if (lettersToSpell.length === 0 && callback) {
+                callback();
+            }
+        }
+
+        /**
+         * Bắt đầu trò chơi.
+         */
+        function startGame() {
+            playerName = playerNameInput.value.trim();
+            if (playerName === '') {
+                nameErrorMessage.style.display = 'block';
+                return;
+            }
+            nameErrorMessage.style.display = 'none';
+
+            if (isGameRunning) return;
+            isGameRunning = true;
+            mainMenu.style.display = 'none';
+            if (endGameMessage) endGameMessage.style.display = 'none';
+            if (leaderboardModal) leaderboardModal.style.display = 'none';
+            score = 0;
+            correctWords = 0;
+            incorrectWords = 0;
+            correctStreak = 0;
+            longestStreak = 0;
+            currentWordDataIndex = 0;
+            remainingTime = GAME_DURATION;
+            updateScoreDisplay();
+            updateProgressDisplay();
+            startTimer();
+            startNewWord();
+            if (startBtn) startBtn.style.display = 'none';
+            if (resetBtn) resetBtn.style.display = 'block';
+            if (leaderboardBtn) leaderboardBtn.style.display = 'none';
+        }
+
+        /**
+         * Bắt đầu một từ mới.
+         */
+        function startNewWord() {
+            if (!isGameRunning) {
+                return;
+            }
+            
+            wordIndex = 0;
+            
+            if (currentWordDataIndex >= allWords.length) {
+                endGame();
+                return;
+            }
+            
+            const currentWordData = allWords[currentWordDataIndex];
+            currentWordChars = currentWordData.english.toUpperCase().split('');
+            const charsToCreate = shuffle(currentWordChars.filter(char => char !== ' '));
+
+            if (currentWordDisplay) currentWordDisplay.textContent = currentWordData.english;
+            if (wordEmoji) wordEmoji.textContent = currentWordData.emoji;
+            if (wordVietnamese) wordVietnamese.textContent = currentWordData.vietnamese;
+            if (wordInfo) wordInfo.style.opacity = 1;
+
+            if (correctCharDisplay) correctCharDisplay.textContent = '';
+            
+            cancelAnimations();
+            if (gameContainer) gameContainer.querySelectorAll('.falling-char').forEach(char => char.remove());
+            fallingChars = [];
+
+            // Đọc từ và đánh vần khi bắt đầu
+            playWordAudio(currentWordData.english);
+
+            setTimeout(() => {
+                spellWord(currentWordData.english, () => {
+                    charsToCreate.forEach(char => {
+                        createFallingChar(char);
+                    });
+                });
+            }, 2000); // Đợi 2 giây sau khi đọc từ xong mới bắt đầu đánh vần
+            
+            updateProgressDisplay();
+        }
+
+        /**
+         * Xử lý sự kiện khi người chơi bấm phím hoặc chạm vào chữ cái.
+         * @param {object} e - Sự kiện.
+         */
+        function handleKeyPress(e) {
+            if (!isGameRunning || wordIndex >= currentWordChars.length) {
+                return;
+            }
+            
+            const targetChar = currentWordChars[wordIndex].toUpperCase();
+            const keyPressed = e.key.toUpperCase();
+            
+            const charToFind = fallingChars.find(c => c.char.toUpperCase() === keyPressed);
+
+            if (keyPressed === targetChar) {
+                if (charToFind) {
+                    charToFind.element.remove();
+                    fallingChars = fallingChars.filter(c => c !== charToFind);
+                    
+                    playWordAudio(targetChar); // Đọc ký tự vừa gõ đúng
+
+                    if (correctCharDisplay) correctCharDisplay.textContent += currentWordChars[wordIndex];
+                    wordIndex++;
+                    
+                    if (wordIndex >= currentWordChars.length) {
+                        completeWord();
+                    }
+                } else {
+                     // Nếu bấm đúng nhưng ký tự đã bị xóa do lỗi, vẫn tính là sai
+                     incorrectWord();
+                }
+            } else {
+                // Xử lý khi bấm sai ký tự
+                if (charToFind) {
+                    incorrectWord();
+                }
+            }
+        }
+
+        /**
+         * Xử lý khi người chơi hoàn thành một từ.
+         */
+        function completeWord() {
+            score += 10;
+            correctWords++;
+            correctStreak++;
+            if (correctStreak > longestStreak) {
+                longestStreak = correctStreak;
+            }
+            currentWordDataIndex++;
+            
+            isGameRunning = false;
+            
+            const currentWordData = allWords[currentWordDataIndex - 1]; // Lấy từ vừa hoàn thành
+            playWordAudio(currentWordData.english); // Đọc lại từ đó
+
+            nextWordTimeoutId = setTimeout(() => {
+                isGameRunning = true;
+                startNewWord();
+            }, 2000);
+        }
+
+        /**
+         * Xử lý khi người chơi gõ sai một ký tự
+         */
+        function incorrectWord() {
+            incorrectWords++;
+            correctStreak = 0;
+            isGameRunning = false;
+            
+            // Hiệu ứng và âm thanh báo lỗi
+            if (gameContainer) gameContainer.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                if (gameContainer) gameContainer.style.animation = '';
+            }, 500);
+            
+            playWordAudio("Incorrect");
+
+            nextWordTimeoutId = setTimeout(() => {
+                currentWordDataIndex++;
+                isGameRunning = true;
+                startNewWord();
+            }, 2000); // Chuyển sang từ tiếp theo sau 2 giây
+        }
+        
+        /**
+         * Xử lý khi người chơi hoàn thành tất cả các từ.
+         */
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(timerId);
+            if (currentWordDisplay) currentWordDisplay.textContent = 'Trò chơi kết thúc!';
+            if (correctCharDisplay) correctCharDisplay.textContent = '';
+            if (wordInfo) wordInfo.style.opacity = 0;
+            playFireworks();
+            if (endGameMessage) endGameMessage.style.display = 'block';
+            setTimeout(() => {
+                showLeaderboard(true);
+            }, 2000);
+        }
+        
+        /**
+         * Bắt đầu đồng hồ đếm ngược.
+         */
+        function startTimer() {
+            timerId = setInterval(() => {
+                remainingTime--;
+                if (timerDisplay) timerDisplay.textContent = `Thời gian: ${remainingTime}s`;
+                if (remainingTime <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        /**
+         * Cập nhật số từ hoàn thành trên màn hình.
+         */
+        function updateScoreDisplay() {
+            // scoreDisplay.textContent = `Điểm: ${score}`;
+            updateProgressDisplay();
+        }
+        
+        /**
+         * Cập nhật tiến độ trên màn hình.
+         */
+        function updateProgressDisplay() {
+            if (progressDisplay) progressDisplay.textContent = `Tiến độ: ${currentWordDataIndex} / ${allWords.length}`;
+        }
+        
+        /**
+         * Bắt đầu hiệu ứng pháo hoa.
+         */
+        function playFireworks() {
+            fireworkCount = 0;
+            triggerFireworkBurst();
+        }
+
+        /**
+         * Kích hoạt một đợt pháo hoa.
+         */
+        function triggerFireworkBurst() {
+            if (fireworkCount >= 3) return;
+            fireworkCount++;
+            for (let i = 0; i < 50; i++) {
+                createFirework();
+            }
+            setTimeout(triggerFireworkBurst, 1000);
+        }
+
+        /**
+         * Tạo một hạt pháo hoa đơn lẻ.
+         */
+        function createFirework() {
+            const firework = document.createElement('div');
+            firework.classList.add('firework');
+            const x = Math.random() * gameContainer.offsetWidth;
+            const y = Math.random() * gameContainer.offsetHeight;
+            firework.style.left = `${x}px`;
+            firework.style.top = `${y}px`;
+            gameContainer.appendChild(firework);
+
+            const size = Math.random() * 10 + 5;
+            firework.style.width = `${size}px`;
+            firework.style.height = `${size}px`;
+            firework.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            
+            firework.animate([
+                { transform: 'scale(0)', opacity: 1 },
+                { transform: 'scale(1.5)', opacity: 0 }
+            ], {
+                duration: 1000,
+                easing: 'ease-out'
+            }).onfinish = () => firework.remove();
+        }
+
+        /**
+         * Hủy tất cả các animation frame đang chạy
+         */
+        function cancelAnimations() {
+            animationFrames.forEach(frame => cancelAnimationFrame(frame));
+            animationFrames = [];
+        }
+
+        /**
+         * Đặt lại trò chơi về trạng thái ban đầu.
+         */
+        function resetGame() {
+            isGameRunning = false;
+            score = 0;
+            correctWords = 0;
+            incorrectWords = 0;
+            correctStreak = 0;
+            longestStreak = 0;
+            remainingTime = GAME_DURATION;
+            currentWordDataIndex = 0;
+            updateScoreDisplay();
+            updateProgressDisplay();
+            
+            if (currentWordDisplay) currentWordDisplay.textContent = 'Sẵn sàng!';
+            if (correctCharDisplay) correctCharDisplay.textContent = '';
+            if (wordInfo) wordInfo.style.opacity = 0;
+            
+            if (nextWordTimeoutId) {
+                clearTimeout(nextWordTimeoutId);
+            }
+            if (spellingTimeoutId) {
+                clearTimeout(spellingTimeoutId);
+            }
+            if (timerId) {
+                clearInterval(timerId);
+            }
+            speechSynthesis.cancel();
+            
+            if (mainMenu) mainMenu.style.display = 'flex';
+            if (endGameMessage) endGameMessage.style.display = 'none';
+            if (leaderboardModal) leaderboardModal.style.display = 'none';
+            if (startBtn) startBtn.style.display = 'block';
+            if (resetBtn) resetBtn.style.display = 'none';
+            if (leaderboardBtn) leaderboardBtn.style.display = 'block';
+            
+            cancelAnimations();
+            if (gameContainer) gameContainer.querySelectorAll('.falling-char').forEach(char => char.remove());
+            fallingChars = [];
+            
+            if (document) document.querySelectorAll('.firework').forEach(fw => fw.remove());
+        }
+
+        // --- Logic Bảng Xếp Hạng ---
+        
+        /**
+         * Lưu điểm của người chơi vào Local Storage
+         */
+        function saveScore() {
+            const leaderboard = JSON.parse(localStorage.getItem('typingGameLeaderboard')) || [];
+            const newScore = {
+                name: playerName,
+                score: score,
+                date: new Date().toLocaleDateString('vi-VN')
+            };
+            leaderboard.push(newScore);
+            leaderboard.sort((a, b) => b.score - a.score);
+            const top10 = leaderboard.slice(0, 10);
+            localStorage.setItem('typingGameLeaderboard', JSON.stringify(top10));
+            
+            closeLeaderboard();
+            renderLeaderboard();
+        }
+
+        /**
+         * Hiển thị bảng xếp hạng
+         * @param {boolean} showStats - Có hiển thị thống kê cuối game không.
+         */
+        function showLeaderboard(showStats = false) {
+            if (mainMenu) mainMenu.style.display = 'none';
+            if (endGameMessage) endGameMessage.style.display = 'none';
+            if (endGameStats) endGameStats.style.display = 'none';
+            if (leaderboardForm) leaderboardForm.style.display = 'none';
+            if (startBtn) startBtn.style.display = 'none';
+            if (resetBtn) resetBtn.style.display = 'block';
+            if (leaderboardBtn) leaderboardBtn.style.display = 'none';
+            
+            if (leaderboardTitle) leaderboardTitle.textContent = 'Bảng Xếp Hạng';
+            if (leaderboardModal) leaderboardModal.style.display = 'flex';
+            
+            if (showStats) {
+                if (leaderboardTitle) leaderboardTitle.textContent = 'Trò chơi kết thúc!';
+                if (endGameStats) endGameStats.style.display = 'block';
+                if (playerNameFinal) playerNameFinal.textContent = playerName;
+                if (finalScoreDisplay) finalScoreDisplay.textContent = score;
+                if (correctCountDisplay) correctCountDisplay.textContent = correctWords;
+                if (incorrectCountDisplay) incorrectCountDisplay.textContent = incorrectWords;
+                if (longestStreakDisplay) longestStreakDisplay.textContent = longestStreak;
+                if (leaderboardForm) leaderboardForm.style.display = 'block';
+            }
+            
+            renderLeaderboard();
+        }
+
+        /**
+         * Render bảng xếp hạng ra HTML
+         */
+        function renderLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('typingGameLeaderboard')) || [];
+            if (leaderboardTableBody) leaderboardTableBody.innerHTML = '';
+            if (leaderboard.length === 0) {
+                if (leaderboardTableBody) leaderboardTableBody.innerHTML = '<tr><td colspan="4">Chưa có điểm nào được lưu.</td></tr>';
+            } else {
+                leaderboard.forEach((record, index) => {
+                    const row = `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${record.name}</td>
+                            <td>${record.score}</td>
+                            <td>${record.date}</td>
+                        </tr>
+                    `;
+                    if (leaderboardTableBody) leaderboardTableBody.innerHTML += row;
+                });
+            }
+        }
+
+        /**
+         * Xóa tất cả điểm trong bảng xếp hạng
+         */
+        function clearLeaderboard() {
+            if (confirm('Bạn có chắc chắn muốn xóa toàn bộ bảng xếp hạng?')) {
+                localStorage.removeItem('typingGameLeaderboard');
+                renderLeaderboard();
+            }
+        }
+        
+        /**
+         * Đóng modal bảng xếp hạng
+         */
+        function closeLeaderboard() {
+            if (leaderboardModal) leaderboardModal.style.display = 'none';
+            resetGame();
+        }
+        
+        // Gắn sự kiện click cho các nút
+        if (startBtn) startBtn.addEventListener('click', startGame);
+        if (resetBtn) resetBtn.addEventListener('click', resetGame);
+        if (leaderboardBtn) leaderboardBtn.addEventListener('click', () => showLeaderboard(false));
+        
+        // Gắn sự kiện touch cho mobile
+        document.addEventListener('keydown', handleKeyPress);
+
+        // Khởi tạo game khi load trang
+        resetGame();
+
+        // Cập nhật kích thước game khi cửa sổ thay đổi
+        window.addEventListener('resize', () => {
+            const containerWidth = window.innerWidth * 0.9;
+            const containerHeight = Math.min(600, window.innerHeight * 0.8);
+            if (gameContainer) {
+                gameContainer.style.width = `${containerWidth}px`;
+                gameContainer.style.height = `${containerHeight}px`;
+            }
+        });
+    </script>
+</body>
+</html>
